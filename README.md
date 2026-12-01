@@ -72,6 +72,17 @@ Clone this repo
 git clone git@github.com:jcooper036/dotfiles.git ~/dotfiles
 ```
 
+## SSH and git (per machine, not in this repo)
+GitHub access uses an ed25519 key. `~/.ssh/config` has a `Host github.com` block with `AddKeysToAgent yes`, `UseKeychain yes` and `IdentityFile ~/.ssh/id_ed25519`. Add the public key at GitHub → Settings → SSH and GPG keys, then check with `ssh -T git@github.com`.
+
+Set once in the global git config (`~/.gitconfig`):
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global push.autoSetupRemote true
+```
+`push.autoSetupRemote` makes `git push` (and the `push` alias) on a branch with no upstream create the same-named remote branch and track it. Needs git 2.37+.
+
 # zshrc
 Symlink the zshrc file
 ```bash
@@ -223,6 +234,13 @@ ln -s ~/dotfiles/ghostty ~/.config/ghostty
 2. Reload config (`cmd+shift+,`) or relaunch Ghostty.
 3. Ghostty must already be running; the hotkey only toggles visibility, it cannot launch the app.
 4. If nothing happens, check for another app (Raycast, Alfred, Spotlight) bound to option+space.
+
+# rex
+Config lives in `rex/init.lua`. Rex reads `~/.config/rex/init.lua`; symlink the directory, then reload (Rex does not watch the file):
+```bash
+ln -s ~/dotfiles/rex ~/.config/rex
+rex config check && rex config reload
+```
 
 # claude
 Claude Code config, skills and agent instructions. Setup and symlinks: [claude/README.md](claude/README.md).
