@@ -224,6 +224,13 @@ ln -s ~/dotfiles/ghostty ~/.config/ghostty
 3. Ghostty must already be running; the hotkey only toggles visibility, it cannot launch the app.
 4. If nothing happens, check for another app (Raycast, Alfred, Spotlight) bound to option+space.
 
+# rex
+Config lives in `rex/init.lua`. Rex reads `~/.config/rex/init.lua`; symlink the directory, then reload (Rex does not watch the file):
+```bash
+ln -s ~/dotfiles/rex ~/.config/rex
+rex config check && rex config reload
+```
+
 # claude
 Claude Code config, skills and agent instructions. Setup and symlinks: [claude/README.md](claude/README.md).
 
