@@ -33,3 +33,13 @@ Rex is the terminal environment when `TERM_PROGRAM=rex` or `REX_BLOCK` is set. U
 - Only close tabs/panes you opened. Don't kill Rex processes, restart the server, rename sessions, or change Remote Control unless asked.
 - Other machines: `rex -S HOST ...` (full host label, before the command); `rex cp` for files. Ask before installing Rex on or overwriting files on a host. Don't run `ssh` yourself.
 - Not implemented: `rex resize`, `rex block new` (use `rex api`). tmux options don't apply.
+
+# Data presentation
+- One Markdown table per question: rows = entities, columns = comparable metrics; sort by the decision metric.
+- Units and time window in column headers ("$/month", "Active 30d"); never mix windows in one column.
+- Normalize unequal windows as fractions ("61/79 days").
+- For key figures, add a provenance table: part | value | source | window.
+- Time series get their own table (one row per period) so the UI charts the trend.
+- Methods and caveats in a separate table, with proxy accuracy stated; results tables stay pure numbers.
+- Collapse long tails into one "other N" row.
+- Mermaid only for flows/dependencies; never re-chart numbers already in a table.
