@@ -47,10 +47,10 @@ eval "$(starship init zsh)"
 eval "$(uv generate-shell-completion zsh)"
 
 # aliases
-alias ls='eza --icons'
-alias ll='eza -l --icons --git'
-alias la='eza --icons -a'
-alias tree='eza --tree --icons'
+alias ls='eza --icons=auto'
+alias ll='eza -l --icons=auto --git'
+alias la='eza --icons=auto -a'
+alias tree='eza --tree --icons=auto'
 alias python='uv run python'
 alias vim='nvim'
 
