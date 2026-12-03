@@ -189,3 +189,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # added since last time
 
+
+# omp: Rex draws Kitty graphics but omp doesn't auto-detect it
+[[ $TERM_PROGRAM == rex ]] && export PI_FORCE_IMAGE_PROTOCOL=kitty
