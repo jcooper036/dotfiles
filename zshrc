@@ -157,9 +157,6 @@ autoload -U add-zsh-hook
 # Register the function to run on directory changes
 add-zsh-hook chpwd auto_venv_switch
 
-# Run it once immediately (so it works when you first open the terminal)
-auto_venv_switch
-
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
 
@@ -187,8 +184,11 @@ bindkey '^x^e' edit-command-line
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# added since last time
-
-
 # omp: Rex draws Kitty graphics but omp doesn't auto-detect it
 [[ $TERM_PROGRAM == rex ]] && export PI_FORCE_IMAGE_PROTOCOL=kitty
+
+# Run it once immediately (so it works when you first open the terminal).
+# Last on purpose
+auto_venv_switch
+
+# added since last time
