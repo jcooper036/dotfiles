@@ -184,13 +184,11 @@ bindkey '^x^e' edit-command-line
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# added since last time
-
-# Run it once immediately (so it works when you first open the terminal).
-# Last on purpose: activating a venv snapshots PATH, and `deactivate` restores
-# that snapshot, so anything added to PATH after this line (gcloud, bun, ...)
-# would vanish on the first cd out of a venv directory.
-auto_venv_switch
-
 # omp: Rex draws Kitty graphics but omp doesn't auto-detect it
 [[ $TERM_PROGRAM == rex ]] && export PI_FORCE_IMAGE_PROTOCOL=kitty
+
+# Run it once immediately (so it works when you first open the terminal).
+# Last on purpose
+auto_venv_switch
+
+# added since last time
