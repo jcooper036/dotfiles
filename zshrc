@@ -191,3 +191,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # that snapshot, so anything added to PATH after this line (gcloud, bun, ...)
 # would vanish on the first cd out of a venv directory.
 auto_venv_switch
+
+# omp: Rex draws Kitty graphics but omp doesn't auto-detect it
+[[ $TERM_PROGRAM == rex ]] && export PI_FORCE_IMAGE_PROTOCOL=kitty

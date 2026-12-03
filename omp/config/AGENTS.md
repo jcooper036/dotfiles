@@ -33,6 +33,7 @@ Rex is the terminal environment when `TERM_PROGRAM=rex` or `REX_BLOCK` is set. U
 - Only close tabs/panes you opened. Don't kill Rex processes, restart the server, rename sessions, or change Remote Control unless asked.
 - Other machines: `rex -S HOST ...` (full host label, before the command); `rex cp` for files. Ask before installing Rex on or overwriting files on a host. Don't run `ssh` yourself.
 - Not implemented: `rex resize`, `rex block new` (use `rex api`). tmux options don't apply.
+- Images: Rex draws Kitty graphics (zshrc exports `PI_FORCE_IMAGE_PROTOCOL=kitty` under Rex). Fenced ```svg blocks in chat render as code, not images. To show an SVG/diagram, write it to a file (e.g. `/tmp/name.svg`) and `read` it with `:img` (`/tmp/name.svg:img`); that yields a real image block that displays in the pane. Use this instead of ```svg fences when `TERM_PROGRAM=rex`.
 
 # Data presentation
 - One Markdown table per question: rows = entities, columns = comparable metrics; sort by the decision metric.
