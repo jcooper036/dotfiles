@@ -36,7 +36,7 @@ Codex ignores a linked `SKILL.md` file.
 ## Status line
 `defaults/config.yml` sets a custom status line: the default preset's segments, with `status` placed right after `context_pct`. `statusLine.contextLine: annotated` keeps the context percent as its own segment rather than inside the gauge line, so it comes before the weekly quota.
 
-`config/extensions/weekly-quota.ts` fills that `status` slot with the active account's 7-day usage, for example `Weekly 23%`. It reads the same numbers as `omp usage`, refetches every 5 minutes (at most once a minute after a turn), and picks up model switches within 2 seconds. Only Claude (`anthropic`) and Codex (`openai-codex`) are queried. Every other provider shows `Weekly Quota Unknown`. Other extensions' `setStatus` text also lands in the `status` segment, so `showHookStatus: false` keeps it from being shown a second time in the footer.
+`config/extensions/weekly-quota.ts` fills that `status` slot with the active account's 7-day usage, for example `Weekly 23%`. It reads the same numbers as `omp usage`, refetches every 5 minutes (at most once a minute after a turn), and picks up model switches within 2 seconds. Only Claude (`anthropic`) and Codex (`openai-codex`) are queried; Gemini models show `Quota NA`, and everything else shows `Weekly Quota Unknown`. Other extensions' `setStatus` text also lands in the `status` segment, so `showHookStatus: false` keeps it from being shown a second time in the footer.
 
 ## Pause and resume
 `omp pause [reason]` pauses every omp session on this machine (the reason is optional); `omp reconnect` resumes them. For going offline: agents are told to park their work, then to continue when the connection returns.
