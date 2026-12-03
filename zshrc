@@ -157,9 +157,6 @@ autoload -U add-zsh-hook
 # Register the function to run on directory changes
 add-zsh-hook chpwd auto_venv_switch
 
-# Run it once immediately (so it works when you first open the terminal)
-auto_venv_switch
-
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
 
@@ -189,3 +186,8 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # added since last time
 
+# Run it once immediately (so it works when you first open the terminal).
+# Last on purpose: activating a venv snapshots PATH, and `deactivate` restores
+# that snapshot, so anything added to PATH after this line (gcloud, bun, ...)
+# would vanish on the first cd out of a venv directory.
+auto_venv_switch
