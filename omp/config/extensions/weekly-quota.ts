@@ -1,14 +1,15 @@
 /**
  * Weekly quota status: puts the active account's 7-day usage percent in the
  * status line through `ctx.ui.setStatus`, rendered by the `status` segment.
- * Only Claude (anthropic) and Codex (openai-codex) are queried; every other
- * provider shows "Weekly Quota Unknown".
+ * Only Claude (anthropic) and Codex (openai-codex) are queried; Gemini models
+ * show "Quota NA", and every other model shows "Weekly Quota Unknown".
  */
 import type { UsageReport } from "@oh-my-pi/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 
 const STATUS_KEY = "weekly-quota";
 const UNKNOWN = "Weekly Quota Unknown";
+const QUOTA_NA = "Quota NA";
 const SUPPORTED: Record<string, true> = { anthropic: true, "openai-codex": true };
 /** Usage endpoints are rate limited; the built-in usage segment uses the same 5 minutes. */
 const REFRESH_MS = 5 * 60_000;
@@ -17,6 +18,13 @@ const TURN_REFRESH_MS = 60_000;
 /** Cheap local check for a model switch while idle. */
 const MODEL_POLL_MS = 2_000;
 const FETCH_TIMEOUT_MS = 15_000;
+
+function fallbackStatus(model: ExtensionContext["model"]): string {
+	if (model && (model.identity?.class === "gemini" || /(?:^|\/)gemini(?:-|$)/i.test(model.id))) {
+		return QUOTA_NA;
+	}
+	return UNKNOWN;
+}
 
 /** The account-wide 7-day window; tiered caps (e.g. Claude's Fable pool) are separate allowances. */
 function weeklyFraction(report: UsageReport): number | undefined {
@@ -40,9 +48,16 @@ function activeReport(ctx: ExtensionContext, provider: string, reports: UsageRep
 
 export default function (pi: ExtensionAPI) {
 	let provider: string | undefined;
+	let shown: string | undefined;
 	let fetchedAt = 0;
 	/** Provider of the fetch in progress; a fetch for a provider we switched away from never blocks or stamps the new one. */
 	let inFlightFor: string | undefined;
+
+	function show(ctx: ExtensionContext, text: string): void {
+		if (text === shown) return;
+		shown = text;
+		ctx.ui.setStatus(STATUS_KEY, text);
+	}
 
 	async function refresh(ctx: ExtensionContext): Promise<void> {
 		const target = provider;
@@ -56,7 +71,7 @@ export default function (pi: ExtensionAPI) {
 			fetchedAt = Date.now();
 			const report = reports ? activeReport(ctx, target, reports) : undefined;
 			const used = report ? weeklyFraction(report) : undefined;
-			ctx.ui.setStatus(STATUS_KEY, used === undefined ? UNKNOWN : `Weekly ${Math.round(used * 100)}%`);
+			show(ctx, used === undefined ? fallbackStatus(ctx.model) : `Weekly ${Math.round(used * 100)}%`);
 		} catch {
 			// Keep the last value; the next refresh window retries.
 			if (provider === target) fetchedAt = Date.now();
@@ -70,9 +85,11 @@ export default function (pi: ExtensionAPI) {
 		if (current !== provider) {
 			provider = current;
 			fetchedAt = 0;
-			ctx.ui.setStatus(STATUS_KEY, UNKNOWN);
+			show(ctx, fallbackStatus(ctx.model));
+		} else if (!current || !SUPPORTED[current]) {
+			show(ctx, fallbackStatus(ctx.model));
 		}
-		if (Date.now() - fetchedAt >= maxAgeMs) void refresh(ctx);
+		if (current && SUPPORTED[current] && Date.now() - fetchedAt >= maxAgeMs) void refresh(ctx);
 	}
 
 	pi.on("session_start", async (_event, ctx) => {
