@@ -47,6 +47,11 @@ Codex ignores a linked `SKILL.md` file.
 - A session started while paused is told at startup. Background workers that don't load extensions need their own check of the file.
 - Pause is cooperative: an agent mid-request finishes that request first.
 
+## Fork into Rex
+omp's `/fork pane|window|tab` launches into tmux, Zellij, Herdr, CMUX or Orca and nothing else, so in Rex it fails with "No terminal multiplexer was detected". `config/extensions/rex-fork/` fills the gap: it answers `/fork pane [right|left|above|below]`, `/fork window` and `/fork tab` before omp's built-in does, saves the session, and runs `omp --fork <session>` in a new Rex pane or tab. Bare `/fork` and any multiplexer running inside the Rex pane stay with omp.
+
+The extension is split so the Rex part can go to omp as a pull request. `launch.ts` is shaped like omp's own launch providers (`packages/coding-agent/src/subprocess/terminal-launch/`) and imports nothing from omp; `index.ts` is the glue that stands in for omp's `/fork` handler, including the GitHub bot launcher, because a Rex pane does not inherit the parent's environment. `bun test` in the directory runs the provider's tests. The `rex-multiplexing` skill tells agents how to do the same by hand.
+
 ## MCP servers
 `config/mcp.json` is omp's user-level MCP config, linked like everything else in `config/`. In a running omp session, `/mcp reload` picks up changes.
 
