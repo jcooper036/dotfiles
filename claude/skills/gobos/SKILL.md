@@ -6,15 +6,24 @@ when_to_use: >-
   cost this week; is anything stuck; who opened this PR or this worktree; what did that
   agent actually do; read the agent transcript; check the gobo logs; what is in flight
   right now; and any mention of gobo, gobos, the overseer, tick, or worker_instances.
-allowed-tools: Read Grep Glob Bash(sqlite3 /Users/jacob/workers/var/gobo.sqlite *) Bash(tmux list-windows *) Bash(tmux capture-pane *) Bash(crontab -l)
+allowed-tools: Read Grep Glob Bash(sqlite3 /Users/jacob/workers/var/gobo.sqlite *) Bash(tmux list-windows *) Bash(tmux capture-pane *) Bash(crontab -l) Bash(res run mini -- sqlite3 /Users/jacob/workers/var/gobo.sqlite *) Bash(res run mini -- crontab -l) Bash(res run mini -- tmux *) Bash(res run mini -- tail *) Bash(res run mini -- grep *)
 ---
 
 # Gobos: where the record lives
 
-Gobos are agent workers started by cron on this machine. Everything about them — code,
-database, logs, transcripts — is under `/Users/jacob/workers`. Nothing about them is on a
-server, in a cloud log, or in GitHub Actions. Work from absolute paths; you are usually
-invoked from some other repo.
+Gobos are agent workers started by cron on the Mac mini (since 2026-12-02; before that on the
+laptop). Everything about them — code, database, logs, transcripts — is under
+`/Users/jacob/workers` **on the mini**. Nothing about them is on a server, in a cloud log, or
+in GitHub Actions. Work from absolute paths; you are usually invoked from some other repo.
+
+Every command below runs on the mini. From any other machine, prefix it with `res run mini --`
+(for `sqlite3` and `tail` that is enough; for `tmux` set the socket dir:
+`res run mini -- env TMUX_TMPDIR=/Users/jacob/.tmux-sock /opt/homebrew/bin/tmux list-windows -t workers`).
+`res whoami` says which machine you are on. The laptop's `/Users/jacob/workers` is a stale
+archive: its database stops at the cutover, so never read it for current state.
+
+Every agent runs as `omp` now (`runtime = 'omp'`, model as `provider/model`). Rows before the
+cutover say `claude` or `codex`; filter on `runtime` before comparing costs across the boundary.
 
 Read `/Users/jacob/workers/AGENTS.md` before drawing conclusions about design. It is the
 authority on why the system is shaped this way, and it is shorter than this file.
