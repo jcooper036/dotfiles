@@ -16,7 +16,7 @@ Every entry in `config/` is symlinked by name into the agent dir. This is for fi
 omp rewrites `config.yml` whenever a setting is saved: picking a model, `/settings`, `omp config set`, the setup wizard. Linking it would turn every model switch into a repo diff. The repo holds a starting point instead, and `install.sh` copies it only when the agent dir has no `config.yml`. `install.sh --reset-config` overwrites the live file with the default, backing the old one up first. To keep a setting long term, copy it into `defaults/config.yml` by hand.
 
 ### Everything else stays local and is **never** committed
-The agent dir also holds logins and API keys (`agent.db`), prompt history, the model catalog, sessions, caches and blobs. These are machine state, and `agent.db` is a credential store. API keys for the shell go in `~/.secrets/*.env`; provider logins go through `/login`. Nothing in `config/` or `defaults/` may contain a secret.
+The agent dir also holds logins and API keys (`agent.db`), prompt history, the model catalog, sessions, caches and blobs. These are machine state, and `agent.db` is a credential store. API keys for the shell go in `~/.secrets/*.env`; provider logins go through `/login`. Nothing in `config/` or `defaults/` may contain a secret. The `next-session-prep` skill keeps its handoff notes here too, in `next-session/<repo>/`.
 
 ## Skills
 omp's skills dir (`~/.omp/agent/skills`) is the hub every agent on this machine reads skills from. It is machine state: each machine picks its own skills, so nothing in it is committed.
