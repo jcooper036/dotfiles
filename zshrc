@@ -87,6 +87,7 @@ alias gwl="git worktree list"
 alias gwp="git worktree prune;git worktree list"
 alias gwa="_wt_track_new git worktree add"
 source $HOME/dotfiles/zsh/worktrees.zsh
+source $HOME/dotfiles/zsh/godot.zsh
 alias cleanup-git="$HOME/dotfiles/claude/skills/cleanup/scripts/cleanup-git"
 alias cleanup-docker="$HOME/dotfiles/claude/skills/cleanup/scripts/cleanup-docker"
 alias cleanup-processes="$HOME/dotfiles/claude/skills/cleanup/scripts/cleanup-processes"
