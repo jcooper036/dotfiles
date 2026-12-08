@@ -35,6 +35,10 @@ Rex is the terminal environment when `TERM_PROGRAM=rex` or `REX_BLOCK` is set. U
 - Not implemented: `rex resize`, `rex block new` (use `rex api`). tmux options don't apply.
 - Images: Rex draws Kitty graphics (zshrc exports `PI_FORCE_IMAGE_PROTOCOL=kitty` under Rex). Fenced ```svg blocks in chat render as code, not images. To show an SVG/diagram, write it to a file (e.g. `/tmp/name.svg`) and `read` it with `:img` (`/tmp/name.svg:img`); that yields a real image block that displays in the pane. Use this instead of ```svg fences when `TERM_PROGRAM=rex`.
 
+# Time zone
+- ALWAYS give times to the user in Mountain Time (Salt Lake City; MST/MDT as in effect), never UTC-only. Convert timestamps from logs, APIs, cloud consoles, and scheduled events before reporting.
+- Use UTC only if the user asks or a task needs it (e.g. matching UTC logs); then give MT alongside it.
+
 # Data presentation
 - One Markdown table per question: rows = entities, columns = comparable metrics; sort by the decision metric.
 - Units and time window in column headers ("$/month", "Active 30d"); never mix windows in one column.
