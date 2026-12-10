@@ -188,8 +188,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # omp: Rex draws Kitty graphics but omp doesn't auto-detect it
 [[ $TERM_PROGRAM == rex ]] && export PI_FORCE_IMAGE_PROTOCOL=kitty
 
-# Run it once immediately (so it works when you first open the terminal).
-# Last on purpose
 auto_venv_switch
 
 # added since last time
