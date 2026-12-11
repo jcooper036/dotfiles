@@ -100,6 +100,7 @@ Aliases live in `zshrc`, including aliases for scripts shipped inside Claude ski
 - `gws <branch>`: cd to the branch's worktree, creating the worktree (and the branch, from HEAD) if needed
 - `gws`: pick a worktree with fzf
 - `gws --split <branch>`: open the worktree in a new tmux pane instead
+- `gwpr <number>`: worktree for a remote PR, named after the PR title (spaces and `/` become `-`), PR branch checked out via `gh pr checkout`
 - `gwr`: cd to the main checkout
 - `cug`: `gwr`, then checkout trunk and pull
 - `gwa`: `git worktree add`
