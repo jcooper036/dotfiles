@@ -24,7 +24,7 @@ rex.exec.start({ "/bin/zsh", "-lic", "command -v git-obs >/dev/null && exec git-
 rex.action({
   name = "git_obs_focus",
   title = "Focus git-obs Bar",
-  run = function()
+  run = function(ctx)
     local view, err = rex.session.view({})
     if err ~= nil then error(err, 0) end
     for _, window in ipairs(view.windows) do
@@ -39,6 +39,10 @@ rex.action({
         end
       end
     end
+    local reopen = string.format("git-obs focus --session '%s' --window '%s'", ctx.session_id, view.active_window_id)
+    local result, failure = rex.exec({ "/bin/zsh", "-lic", reopen })
+    if result == nil then error(failure, 0) end
+    if not result.ok then error(result.output, 0) end
   end,
 })
 rex.bind("ctrl+a>g", "git_obs_focus")
