@@ -82,11 +82,10 @@ gwpr() {
     print -u2 "usage: gwpr <pr-number>"
     return 1
   fi
-  local prefix title name dest
+  local prefix branch dest
   prefix=$(git rev-parse --show-prefix) || return 1
-  title=$(gh pr view "$1" --json title --jq .title) || return 1
-  name=${${title// /-}//\//-}
-  dest=$(_wt_main_root)/.worktrees/$name
+  branch=$(gh pr view "$1" --json headRefName --jq .headRefName) || return 1
+  dest=$(_wt_main_root)/.worktrees/$branch
   if [[ ! -d $dest ]]; then
     git worktree add --detach "$dest" >&2 || return 1
     (cd "$dest" && gh pr checkout "$1" >&2) || {
