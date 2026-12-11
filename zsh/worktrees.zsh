@@ -77,6 +77,27 @@ gws() {
   $go "$(_wt_dest "$root" "$prefix")"
 }
 
+gwpr() {
+  if [[ $1 != <-> ]]; then
+    print -u2 "usage: gwpr <pr-number>"
+    return 1
+  fi
+  local prefix title name dest
+  prefix=$(git rev-parse --show-prefix) || return 1
+  title=$(gh pr view "$1" --json title --jq .title) || return 1
+  name=${${title// /-}//\//-}
+  dest=$(_wt_main_root)/.worktrees/$name
+  if [[ ! -d $dest ]]; then
+    git worktree add --detach "$dest" >&2 || return 1
+    (cd "$dest" && gh pr checkout "$1" >&2) || {
+      git worktree remove --force "$dest"
+      return 1
+    }
+  fi
+  zoxide add "$dest"
+  cd "$(_wt_dest "$dest" "$prefix")"
+}
+
 gwr() {
   local prefix
   prefix=$(git rev-parse --show-prefix) || return 1
