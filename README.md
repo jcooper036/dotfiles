@@ -243,6 +243,9 @@ ln -s ~/dotfiles/rex ~/.config/rex
 rex config check && rex config reload
 ```
 
+# gh-tools
+GitHub from the command line. `git-obs` puts a status bar for tracked repositories at the bottom of every Rex tab: [gh-tools/README.md](gh-tools/README.md).
+
 # claude
 Claude Code config, skills and agent instructions. Setup and symlinks: [claude/README.md](claude/README.md).
 

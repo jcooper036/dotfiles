@@ -18,3 +18,27 @@ rex.bind("ctrl+a>9", "client.tab.goto", { index = 9 })
 rex.bind("ctrl+a>s", "session.switch")
 rex.bind("ctrl+a>,", "client.tab.rename")
 rex.bind("ctrl+a>.", "session.rename")
+
+rex.exec.start({ "/bin/zsh", "-lic", "command -v git-obs >/dev/null && exec git-obs rexd" }, { detach = true })
+
+rex.action({
+  name = "git_obs_focus",
+  title = "Focus git-obs Bar",
+  run = function()
+    local view, err = rex.session.view({})
+    if err ~= nil then error(err, 0) end
+    for _, window in ipairs(view.windows) do
+      if window.window_id == view.active_window_id then
+        for _, layer in ipairs(window.layers) do
+          for _, block in ipairs(layer.blocks) do
+            if block.label == "git-obs" then
+              rex.session.focus_block({ block_id = block.block_id })
+              return
+            end
+          end
+        end
+      end
+    end
+  end,
+})
+rex.bind("ctrl+a>g", "git_obs_focus")
