@@ -158,6 +158,10 @@ autoload -U add-zsh-hook
 # Register the function to run on directory changes
 add-zsh-hook chpwd auto_venv_switch
 
+_report_cwd() { [[ -t 1 ]] && printf '\e]7;file://%s%s\e\\' "$HOST" "$PWD" }
+add-zsh-hook chpwd _report_cwd
+_report_cwd
+
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
 
