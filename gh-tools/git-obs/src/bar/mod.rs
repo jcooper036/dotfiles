@@ -19,6 +19,7 @@ use ratatui::DefaultTerminal;
 use crate::action::{Action, ActionCtx};
 use crate::config::Config;
 use crate::home::Home;
+use crate::presence::{self, Level, Mark};
 use crate::state::State;
 use crate::{actions, poller, rexctl};
 
@@ -32,7 +33,7 @@ const PULSE_MILLIS: i64 = 600;
 const HEARTBEAT: Duration = Duration::from_secs(30);
 const POLLER_CHECK: Duration = Duration::from_secs(60);
 const DIRECTORY_CHECK: Duration = Duration::from_secs(2);
-const ACTIVITY: Duration = Duration::from_secs(15);
+const PRESENCE: Duration = Duration::from_secs(2);
 const OUTSIDE_REX: &str = "`git-obs bar` draws in a Rex pane; start it there";
 
 struct Identity {
@@ -114,7 +115,8 @@ struct App<'a> {
     heartbeat: Every,
     poller: Every,
     directory: Every,
-    activity: Every,
+    presence: Every,
+    mark: Mark,
     view_stale: bool,
     dirty: bool,
     pending: Option<Action>,
@@ -138,7 +140,8 @@ impl<'a> App<'a> {
             heartbeat: Every::new(HEARTBEAT),
             poller: Every::new(POLLER_CHECK),
             directory: Every::new(DIRECTORY_CHECK),
-            activity: Every::new(ACTIVITY),
+            presence: Every::new(PRESENCE),
+            mark: Mark::default(),
             view_stale: true,
             dirty: true,
             pending: None,
@@ -198,16 +201,24 @@ impl<'a> App<'a> {
             }
         }
         self.directory.expire();
-        if !self.tracker.focus().hidden {
-            self.mark_active();
-        }
     }
 
-    fn mark_active(&mut self) {
-        if self.activity.due() {
-            let outcome = self.home.touch(&self.home.activity_path());
-            self.fault("activity", outcome);
+    fn publish_presence(&mut self) {
+        let focus = self.tracker.focus();
+        let level = match (focus.hidden, focus.bar_focused) {
+            (true, _) => None,
+            (false, true) => Some(Level::Pane),
+            (false, false) => Some(Level::Tab),
+        };
+        let changed = self.mark.observe(level, Utc::now().timestamp_millis());
+        if !changed && !self.presence.due() {
+            return;
         }
+        let outcome = match self.mark.entry() {
+            Some(entry) => presence::publish(self.home, &self.bar_block, entry),
+            None => presence::withdraw(self.home, &self.bar_block),
+        };
+        self.fault("presence", outcome);
     }
 
     fn resolve(&mut self) {
@@ -233,6 +244,7 @@ impl<'a> App<'a> {
         if mem::take(&mut self.view_stale) {
             self.refresh_view();
         }
+        self.publish_presence();
         if !self.tracker.focus().hidden && self.directory.due() {
             self.resolve();
         }
@@ -300,7 +312,6 @@ impl<'a> App<'a> {
 
     fn key(&mut self, key: Key) {
         self.dirty |= self.model.clear_notice();
-        self.mark_active();
         match key {
             Key::Left => self.dirty |= self.model.step(-1),
             Key::Right => self.dirty |= self.model.step(1),
@@ -354,12 +365,14 @@ impl<'a> App<'a> {
 }
 
 pub fn run(home: &Home) -> Result<()> {
-    let mut app = App::new(home, probe()?);
+    let identity = probe()?;
+    let bar_block = identity.bar_block.clone();
+    let mut app = App::new(home, identity);
     let mut terminal = ratatui::try_init()
         .inspect_err(|_| ratatui::restore())
         .context("opening the terminal")?;
     let outcome = app.run(&mut terminal);
     drop(terminal);
     ratatui::restore();
-    outcome
+    outcome.and(presence::withdraw(home, &bar_block))
 }
