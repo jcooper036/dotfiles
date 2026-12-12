@@ -38,6 +38,8 @@ Every 10 seconds the poller asks GitHub whether each repository's workflow runs 
 
 The directory of the pane's foreground process decides the repository, so a worktree under a tracked checkout counts as that repository. `ctrl+a>g` moves focus to the bar, reopening it across the bottom of the tab if it was closed, and Esc returns to the pane you came from.
 
+A session on another machine gets its bar from that machine: `ctrl+a>g` runs `git-obs focus` there, so `git-obs` must be installed and the repositories tracked on the machine that owns the session, not the one you are typing on. If no bar appears, `/tmp/git-obs-focus.log` on that machine has the output.
+
 ### Dot colours, highest priority first
 
 | Dot | Meaning |
