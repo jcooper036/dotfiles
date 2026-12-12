@@ -46,6 +46,8 @@ Rex does not say which session the app is showing, so a bar in the active tab of
 
 All of these are in `~/.git_tools/config.toml`, which `git-obs` creates with the defaults on first run.
 
+A braille spinner at the right end of the bar's first row shows while a poll is in flight, for at least 0.8 seconds. The poller writes `~/.git_tools/polling` for the length of the poll and the bars watch it.
+
 ### The bar follows the focused pane
 
 The directory of the pane's foreground process decides the repository, so a worktree under a tracked checkout counts as that repository. `ctrl+a>g` moves focus to the bar, reopening it across the bottom of the tab if it was closed, and Esc returns to the pane you came from.

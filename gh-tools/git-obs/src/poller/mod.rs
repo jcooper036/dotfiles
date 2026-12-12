@@ -278,6 +278,14 @@ impl<'a> Poller<'a> {
             return Ok(());
         }
         self.last_poll = Some(Instant::now());
+        self.home.touch(&self.home.polling_path())?;
+        let outcome = self.poll(now);
+        let cleared = fs::remove_file(self.home.polling_path());
+        outcome?;
+        cleared.context("clearing the polling marker")
+    }
+
+    fn poll(&mut self, now: DateTime<Utc>) -> Result<()> {
         self.check_repos(now)?;
         let inputs = RefreshInputs {
             now,

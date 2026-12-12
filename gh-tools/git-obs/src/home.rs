@@ -54,6 +54,10 @@ impl Home {
         self.root.join("refresh")
     }
 
+    pub fn polling_path(&self) -> PathBuf {
+        self.root.join("polling")
+    }
+
     pub fn presence_dir(&self) -> PathBuf {
         self.root.join("presence")
     }

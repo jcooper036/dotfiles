@@ -34,6 +34,9 @@ const HEARTBEAT: Duration = Duration::from_secs(30);
 const POLLER_CHECK: Duration = Duration::from_secs(60);
 const DIRECTORY_CHECK: Duration = Duration::from_secs(2);
 const PRESENCE: Duration = Duration::from_secs(2);
+const MIN_SPIN: Duration = Duration::from_millis(800);
+const POLLING_STALE: Duration = Duration::from_secs(120);
+const SPIN_MILLIS: i64 = 100;
 const OUTSIDE_REX: &str = "`git-obs bar` draws in a Rex pane; start it there";
 
 struct Identity {
@@ -117,6 +120,7 @@ struct App<'a> {
     directory: Every,
     presence: Every,
     mark: Mark,
+    spin_until: Option<Instant>,
     view_stale: bool,
     dirty: bool,
     pending: Option<Action>,
@@ -142,6 +146,7 @@ impl<'a> App<'a> {
             directory: Every::new(DIRECTORY_CHECK),
             presence: Every::new(PRESENCE),
             mark: Mark::default(),
+            spin_until: None,
             view_stale: true,
             dirty: true,
             pending: None,
@@ -249,6 +254,25 @@ impl<'a> App<'a> {
             self.resolve();
         }
         self.dirty |= self.model.observe_clock(Utc::now());
+        self.dirty |= self.observe_spinner();
+    }
+
+    fn observe_spinner(&mut self) -> bool {
+        let marked = self.home.modified(&self.home.polling_path());
+        let running = marked.is_some_and(|at| {
+            SystemTime::now()
+                .duration_since(at)
+                .is_ok_and(|age| age < POLLING_STALE)
+        });
+        let now = Instant::now();
+        let showing = self.spin_until.is_some_and(|until| now < until);
+        if running && !showing {
+            self.spin_until = Some(now + MIN_SPIN);
+        }
+        let spinning = running || showing;
+        let frame = Utc::now().timestamp_millis().div_euclid(SPIN_MILLIS);
+        let frame = usize::try_from(frame).unwrap_or_default();
+        self.model.set_spinner(spinning.then_some(frame))
     }
 
     fn perform(&self, action: &Action) -> Result<()> {
