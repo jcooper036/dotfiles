@@ -225,6 +225,36 @@ local plugins = {
 			require("nvim-dap-virtual-text").setup()
 		end,
 	},
+	{
+		"pwntester/octo.nvim",
+		cmd = "Octo",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			"nvim-telescope/telescope.nvim",
+			"nvim-tree/nvim-web-devicons",
+		},
+		init = function()
+			local function attach(ev)
+				vim.keymap.set("n", "<localleader>?", function()
+					require("which-key").show({ global = false })
+				end, { buffer = ev.buf, desc = "Octo keys for this buffer" })
+			end
+			vim.api.nvim_create_autocmd("BufEnter", { pattern = "octo://*", callback = attach })
+			vim.api.nvim_create_autocmd("FileType", { pattern = "octo_panel", callback = attach })
+		end,
+		opts = {
+			picker = "telescope",
+			default_merge_method = "squash",
+			default_delete_branch = true,
+			mappings = {
+				submit_win = {
+					approve_review = { lhs = "<localleader>a", desc = "approve review", mode = { "n" } },
+					comment_review = { lhs = "<localleader>c", desc = "comment review", mode = { "n" } },
+					request_changes = { lhs = "<localleader>r", desc = "request changes review", mode = { "n" } },
+				},
+			},
+		},
+	},
 }
 
 return plugins

@@ -1,11 +1,14 @@
 -- Custom options for neovim
 local opt = vim.opt
 
+vim.g.maplocalleader = ","
+
 -- Line wrapping
 opt.wrap = true -- Enable line wrapping
 opt.linebreak = true -- Break lines at word boundaries
 opt.breakindent = true -- Preserve indentation in wrapped lines
 opt.showbreak = "↪ " -- Show symbol at start of wrapped lines
+opt.diffopt:append("followwrap")
 
 -- Configure LSP diagnostics to handle long messages better
 -- Virtual text doesn't support wrapping, so we show just severity icon inline
