@@ -19,7 +19,18 @@ rex.bind("ctrl+a>s", "session.switch")
 rex.bind("ctrl+a>,", "client.tab.rename")
 rex.bind("ctrl+a>.", "session.rename")
 
-rex.exec.start({ "/bin/zsh", "-lic", "command -v git-obs >/dev/null && exec git-obs rexd" }, { detach = true })
+local rex_cli = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+local git_obs_env = {}
+local cli = io.open(rex_cli, "r")
+if cli ~= nil then
+  cli:close()
+  git_obs_env.GIT_OBS_REX = rex_cli
+end
+
+rex.exec.start(
+  { "/bin/zsh", "-lic", "command -v git-obs >/dev/null && exec git-obs rexd" },
+  { detach = true, env = git_obs_env }
+)
 
 rex.action({
   name = "git_obs_focus",
@@ -40,7 +51,7 @@ rex.action({
       end
     end
     local reopen = string.format("git-obs focus --session '%s' --window '%s'", ctx.session_id, view.active_window_id)
-    local result, failure = rex.exec({ "/bin/zsh", "-lic", reopen })
+    local result, failure = rex.exec({ "/bin/zsh", "-lic", reopen }, { env = git_obs_env })
     if result == nil then error(failure, 0) end
     if not result.ok then error(result.output, 0) end
   end,
