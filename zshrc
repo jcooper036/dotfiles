@@ -62,6 +62,7 @@ alias omp-gmail='uv run --quiet --project ~/dotfiles/omp/gmail omp-gmail'
 # omp pause/reconnect scripts (see omp/README.md)
 path+=(~/dotfiles/omp/bin)
 # `omp pause [reason]` and `omp reconnect` pause/resume every omp session; anything else runs omp.
+
 # omp runs as the GitHub bot where the bot is installed (see gh-agent-team-bot/README.md); `command omp` bypasses it
 omp() {
   case "${1:-}" in
@@ -74,6 +75,11 @@ omp() {
         command omp "$@"
       fi ;;
   esac
+}
+
+# copy last command to clipboard
+cl() {
+  fc -ln -1 | tr -d '\n' | pbcopy
 }
 
 # git
