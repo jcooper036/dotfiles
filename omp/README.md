@@ -46,7 +46,9 @@ Every run makes `~/.agents/skills` a link to the hub, which is where Codex and `
 Codex ignores a linked `SKILL.md` file.
 
 ## Status line
-`defaults/config.yml` sets a custom status line: the default preset's segments, with `status` placed right after `context_pct`. `statusLine.contextLine: annotated` keeps the context percent as its own segment rather than inside the gauge line, so it comes before the weekly quota.
+`defaults/config.yml` sets a custom status line: the default preset's segments minus `path`, `git`, and `pr`, with `status` placed right after `context_pct`. Those three segments read the cwd omp was launched from, not the worktree the agent works in. `statusLine.contextLine: annotated` keeps the context percent as its own segment rather than inside the gauge line, so it comes before the weekly quota.
+
+`config/extensions/work-context.ts` replaces them in the `status` slot: `~/repo/.worktrees/name ⑂ branch #PR closes #issue`. The worktree is taken from `.worktrees/<name>` paths in the main agent's tool inputs (bash `cwd`, file paths); before any, it is the launch cwd. Branch comes from `git`, PR and its closing issues from `gh pr view` (cached 60s; no PR → omitted). Seeded `config.yml` is not overwritten, so an existing machine must drop `path`, `git`, `pr` from `statusLine.leftSegments` by hand.
 
 `config/extensions/weekly-quota.ts` fills that `status` slot with the active account's 7-day usage, for example `Weekly 23%`. It reads the same numbers as `omp usage`, refetches every 5 minutes (at most once a minute after a turn), and picks up model switches within 2 seconds. Only Claude (`anthropic`) and Codex (`openai-codex`) are queried; Gemini models show `Quota NA`, and everything else shows `Weekly Quota Unknown`. Other extensions' `setStatus` text also lands in the `status` segment, so `showHookStatus: false` keeps it from being shown a second time in the footer.
 

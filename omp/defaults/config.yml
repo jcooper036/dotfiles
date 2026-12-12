@@ -12,10 +12,10 @@ claudeResets:
 statusLine:
   # keeps context_pct a real segment (embedded moves it into the gauge, after the weekly quota)
   contextLine: annotated
-  # default preset's segments with `status` (weekly-quota extension) after context_pct
+  # path/git/pr describe the launch cwd; the `status` segment (agent-work extension) tracks the worktree the agent edits
   preset: custom
   separator: powerline-thin
-  leftSegments: [pi, vim, model, mode, collab, stream, path, git, pr, context_pct, status, cost]
+  leftSegments: [pi, vim, model, mode, collab, stream, context_pct, status, cost]
   rightSegments: [session_name]
   # statuses already render in the `status` segment; don't repeat them in the footer
   showHookStatus: false
