@@ -23,3 +23,7 @@ statusLine:
     model: { showThinkingLevel: true }
     path: { abbreviate: true, maxLength: 40, stripWorkPrefix: true }
     git: { showBranch: true, showStaged: true, showUnstaged: true, showUntracked: true }
+# machine-local instructions: ~/.omp/agent/AGENTS.local.md loads beside the linked AGENTS.md and is never committed
+contextFiles:
+  extra:
+    - AGENTS.local.md

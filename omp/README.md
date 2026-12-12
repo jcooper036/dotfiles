@@ -15,6 +15,18 @@ Every entry in `config/` is symlinked by name into the agent dir. This is for fi
 ### `defaults/` is copied, so omp owns the live file
 omp rewrites `config.yml` whenever a setting is saved: picking a model, `/settings`, `omp config set`, the setup wizard. Linking it would turn every model switch into a repo diff. The repo holds a starting point instead, and `install.sh` copies it only when the agent dir has no `config.yml`. `install.sh --reset-config` overwrites the live file with the default, backing the old one up first. To keep a setting long term, copy it into `defaults/config.yml` by hand.
 
+### Pulling a new `defaults/config.yml` setting onto a machine
+`install.sh` never touches an existing `config.yml`, so a setting added to `defaults/` reaches a machine that already has one only when you apply it by hand. On each machine, from the main checkout:
+```bash
+git -C ~/dotfiles pull
+omp config set contextFiles.extra '["AGENTS.local.md"]'   # the setting added with AGENTS.local.md
+omp config get contextFiles.extra                          # confirm
+```
+A fresh machine gets everything from `install.sh`. `--reset-config` also works but discards that machine's other live settings (backed up first), so prefer `omp config set`. Settings load at session start, so open a new session afterwards.
+
+### `AGENTS.local.md` is the machine-local sibling of `AGENTS.md`
+`config/AGENTS.md` is linked from this repo, so it is shared by every machine and must stay free of work content. For instructions that belong to one machine, such as "this is the Mac mini", the fleet and its shared bucket, or anything company-specific, write `~/.omp/agent/AGENTS.local.md` by hand. omp loads it right after `AGENTS.md` (`contextFiles.extra`), it is not in the repo, and task subagents still receive it (they drop only files named `AGENTS.md`). Edit it per machine; nothing in it is ever committed.
+
 ### Everything else stays local and is **never** committed
 The agent dir also holds logins and API keys (`agent.db`), prompt history, the model catalog, sessions, caches and blobs. These are machine state, and `agent.db` is a credential store. API keys for the shell go in `~/.secrets/*.env`; provider logins go through `/login`. Nothing in `config/` or `defaults/` may contain a secret. The `next-session-prep` skill keeps its handoff notes here too, in `next-session/<repo>/`.
 
