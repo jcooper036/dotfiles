@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
@@ -21,7 +22,8 @@ function tilde(path: string): string {
 function worktreeIn(input: unknown, cwd: string): string | undefined {
 	const matches = JSON.stringify(input ?? {}).match(WORKTREE_RE);
 	const last = matches?.[matches.length - 1];
-	return last ? resolve(cwd, last) : undefined;
+	const found = last ? resolve(cwd, last) : undefined;
+	return found && existsSync(found) ? found : undefined;
 }
 
 export default function (pi: ExtensionAPI) {
@@ -31,6 +33,7 @@ export default function (pi: ExtensionAPI) {
 	let busy = false;
 
 	async function branchOf(dir: string): Promise<string | undefined> {
+		if (!existsSync(dir)) return undefined;
 		const r = await pi.exec("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: dir, timeout: GIT_TIMEOUT_MS });
 		return r.code === 0 ? r.stdout.trim() : undefined;
 	}
@@ -55,6 +58,7 @@ export default function (pi: ExtensionAPI) {
 		if (busy) return;
 		busy = true;
 		try {
+			if (root && !existsSync(root)) root = undefined;
 			const dir = root ?? ctx.cwd;
 			const branch = await branchOf(dir);
 			if (!branch) return;
