@@ -1,8 +1,6 @@
 -- Custom options for neovim
 local opt = vim.opt
 
-vim.g.maplocalleader = ","
-
 -- Line wrapping
 opt.wrap = true -- Enable line wrapping
 opt.linebreak = true -- Break lines at word boundaries
