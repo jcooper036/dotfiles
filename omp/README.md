@@ -20,6 +20,7 @@ omp rewrites `config.yml` whenever a setting is saved: picking a model, `/settin
 ```bash
 git -C ~/dotfiles pull
 omp config set contextFiles.extra '["AGENTS.local.md"]'   # the setting added with AGENTS.local.md
+omp config set tui.screen fullscreen                       # the fullscreen transcript
 omp config get contextFiles.extra                          # confirm
 ```
 A fresh machine gets everything from `install.sh`. `--reset-config` also works but discards that machine's other live settings (backed up first), so prefer `omp config set`. Settings load at session start, so open a new session afterwards.
@@ -51,6 +52,9 @@ Codex ignores a linked `SKILL.md` file.
 `config/extensions/work-context.ts` replaces them in the `status` slot: `~/repo/.worktrees/name ⑂ branch #PR closes #issue`. The worktree is taken from `.worktrees/<name>` paths in the main agent's tool inputs (bash `cwd`, file paths); before any, it is the launch cwd. Branch comes from `git`, PR and its closing issues from `gh pr view` (cached 60s; no PR → omitted). Seeded `config.yml` is not overwritten, so an existing machine must drop `path`, `git`, `pr` from `statusLine.leftSegments` by hand.
 
 `config/extensions/weekly-quota.ts` fills that `status` slot with the active account's 7-day usage, for example `Weekly 23%`. It reads the same numbers as `omp usage`, refetches every 5 minutes (at most once a minute after a turn), and picks up model switches within 2 seconds. Only Claude (`anthropic`) and Codex (`openai-codex`) are queried; Gemini models show `Quota NA`, and everything else shows `Weekly Quota Unknown`. Other extensions' `setStatus` text also lands in the `status` segment, so `showHookStatus: false` keeps it from being shown a second time in the footer.
+
+## The transcript is fullscreen so typing does not move the scroll
+`defaults/config.yml` sets `tui.screen: fullscreen`, so omp draws the transcript itself instead of leaving it in terminal scrollback. In scrollback the terminal jumps to the bottom on every keypress, so a long reply cannot be read while answering it. In fullscreen the view stays where it was scrolled, and `Alt+PageUp` / `Alt+PageDown` step between prompts.
 
 ## Pause and resume
 `omp pause [reason]` pauses every omp session on this machine (the reason is optional); `omp reconnect` resumes them. For going offline: agents are told to park their work, then to continue when the connection returns.
