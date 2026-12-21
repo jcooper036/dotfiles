@@ -56,7 +56,10 @@ It's CRTICAL that we surface information, not answers. Information gives future 
 - commit and push as you go. do not end a step with uncommitted work
 - open a draft PR at the start of work, so progress is observable as commits on it and other agents can see what the branch changes
 - when a unit of work is done and verified, commit, push, and open or update the PR without asking
-- keep pushing follow-up work to the same PR until the user says it is done
+- work is not finished while its PR is a draft. the user does not look at a PR until it is marked ready for review
+- when the work is done: wait for the PR checks, fix any that fail, run `gh pr ready`, and request the user's review. do this without asking
+- never end a turn with finished work in a draft PR. end on a draft only when you cannot continue without the user, and say in the first line what you need from them
+- after ready, push follow-up work to the same PR and leave it ready. after addressing a review, re-request it
 - before the first commit, confirm secrets (.env, tokens, user / channel ids) are git ignored
 
 ## Sub-agents
