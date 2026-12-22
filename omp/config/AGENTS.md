@@ -41,26 +41,30 @@ It's CRTICAL that we surface information, not answers. Information gives future 
 - know that the USER will handle writing comments or docstrings. If you see comments or docstrings, that's because the user wrote them, not because you should.
 
 ## Git and github
-- ALWAYS use the `gh` tool to interact with github
+- Use `gh` for GitHub and `git-obs` for stack and queue operations. Read the `pr-workflow` skill when installed before splitting work, preparing dependent PRs or proposing integration.
 
 ### git hygene
 - ALWAYS work in worktrees
 - ALL worktrees should be kept in .worktrees/ (in the project, not in the users folder)
 - .worktrees should always be git ignored
-- before doing any git operations, check what branch you are on
+- Run `git branch --show-current` before git operations.
 - never git add or git commit or git push to the "trunk" or "main" branch unless explicity approved to do so
 - instead, if you find yourself on one of those branches, make a new worktree for the current changes first
 - once PRs are merged, remove old worktrees
 
-### commits, pushes, PRs
-- commit and push as you go. do not end a step with uncommitted work
-- open a draft PR at the start of work, so progress is observable as commits on it and other agents can see what the branch changes
-- when a unit of work is done and verified, commit, push, and open or update the PR without asking
-- work is not finished while its PR is a draft. the user does not look at a PR until it is marked ready for review
-- when the work is done: wait for the PR checks, fix any that fail, run `gh pr ready`, and request the user's review. do this without asking
-- never end a turn with finished work in a draft PR. end on a draft only when you cannot continue without the user, and say in the first line what you need from them
-- after ready, push follow-up work to the same PR and leave it ready. after addressing a review, re-request it
-- before the first commit, confirm secrets (.env, tokens, user / channel ids) are git ignored
+### A PR is a unit of review, not an assignment
+- Keep one change, its tests, CI fixes and review corrections together. Split new behavior a reviewer could accept or reject separately, even mid-conversation.
+- Independent PRs target trunk in parallel. If a change needs an open PR, branch from its head and target that branch. Create or extend a native GitHub stack for a linear chain in the same repo. A branch dependency alone is not a stack.
+- Keep your stacks linear. After a lower layer changes, refresh affected layers bottom up, verify each diff and rerun its checks. Never merge trunk into a stack or rewrite someone else's work.
+
+### Prepare every PR for review without asking
+- Check secrets are ignored before committing. Commit and push as you go. Open a draft per review unit on its first push.
+- Verify each layer, mark it ready with `gh pr ready` and request the user's review. Watch checks, fix failures and report external blockers. Never leave reviewable work in draft waiting for CI.
+- Push corrections to the same PR, leave it ready and re-request review. If blocked in draft, lead with what you need from the user.
+
+### Only the user authorizes shipping
+- Report PR links, checks and proposed landing order, including every unmerged layer below a stack selection. Review approval is not permission to ship.
+- Never merge PRs, enable auto-merge, bypass protections or change queued work. Queue changes require explicit human confirmation through `git-obs`. Never substitute a local queue.
 
 ## Sub-agents
 - use sub-agents when sequential work is not required: one sub-agent per independent item (feature, dataset, problem)
@@ -68,11 +72,10 @@ It's CRTICAL that we surface information, not answers. Information gives future 
 - your goal is the whole task: delegate every item, not only the first one or two, and coordinate between sub-agents as needed
 - when the right method is uncertain, run several sub-agents with different strategies, each required to show its method works
 - when proposing independent next steps, propose a sub-agent for each
-- start your own branch (worktree). each sub-agent works on its own worktree branched from yours, and points its work back to your branch
-- you merge sub-agent work into your worktree. then open the PR from your branch
+- Give each sub-agent an isolated worktree, the correct base and a review unit. Keep separate PRs for independent work and coordinate dependent layers in order. Consolidate only mechanical contributions to the same change.
 - each sub-agent keeps its own caches and scratch data in its own worktree
 - tell sub-agents not to poll continuously. poll them at long intervals
-- remove sub-agent worktrees once their work is merged into yours
+- Remove scratch worktrees only after their contributions are preserved.
 
 ## Python
 - ALWAYS use `uv` to manage python env and installs

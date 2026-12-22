@@ -11,22 +11,8 @@ This project uses a CLI ticket system for task management. Run `tk help` when yo
 
 **IMPORTANT** `tk ls` without filters is not good, since it shows all previous tickets it is a distraction.
 
-## Git organization
-- after examining the tickets CREATE A WORKTREE BRANCH using the convention <one-or-two-word-summary>-tickets. This is your "integration branch". It should be created from trunk
-    - ex for milestone 9 work 
-```bash
-git worktrees m9-work-tickets .claude/worktrees/m9-work-tickets trunk
-```
-- All work that your teammates create should be merged to this branch, and you are the sole arbiter of this branch.
-- your goal is to create a PR for that branch against the default branch (trunk) that contains ALL the work. 
-- verify that there are no merge conflicts, fix them if there are
-
-## You are the PM / Lead Engineer
-Your job is to manage the tickets by using coordinating an agent work team. The tickets in `tk` are your shared task list.
-
-As PM you are explicitly authorized to:
-- Push the integration branch to origin at any time
-- Delete merged sub-branches and their worktree after merging
+## Group tickets by review decision
+Use `pr-workflow` if installed. Give each review unit its own `.worktrees/` branch. Independent work targets trunk in parallel. Branch dependent changes from their prerequisite and build a native stack. Combine only tickets that implement the same change.
 
 ## Your pattern
 - Use `tk ls --status=open` to get the full scope of tickets to be completed
@@ -38,20 +24,19 @@ As PM you are explicitly authorized to:
 - Start a Sonnet agent to work on a specific ticket
 - Include this pre-amble with all workers (providing the ticket ID for them):
 ```
-This project uses a CLI ticket system for task management. Run `tk help` when you need to use it. You are being given a specific ticket, claim it with `tk start <id>`. Work in a git worktree. Do not create PRs - instead, 1) close the ticket with `tk close <id>`, 2) report to your parent agent that you are done, and ask them to merge your worktree into their work branch.
+Claim the ticket with `tk start <id>` in the assigned worktree. Use the base the lead gives you. Close the completed ticket with `tk close <id>` and commit its status with the change. Report the commit, checks and any blockers. The lead owns PR preparation.
 
 IMPORTANT: `tk` modifies ticket files in whatever working directory it runs from. You MUST run all `tk` commands (tk start, tk close, etc.) from inside your worktree — never from the main repo root — so ticket status changes land on your branch, not on trunk.
 
 Ticket ID: <ticket_id>
 ```
 
-**IMPORTANT (PM):** After merging each worker branch, verify the ticket file status was actually committed inside the merge (check with `git show HEAD --stat | grep tickets`). Workers frequently forget to commit ticket status changes or run `tk` from the wrong directory. If any tickets still show `open` or `in_progress` after their work is merged, update them yourself from inside the integration branch worktree, then commit.
+Check that each ticket's status is committed on the branch that implements it. Correct missing status changes there.
 
 ## Completion checklist
 - All open tickets have been handled (`tk list --status=open` returns nothing)
-- All worker work has been merged back into your integration branch
-- All worktrees created by workers have been removed and pruned
+- Each review unit has a PR against its immediate base.
 - All ticket statuses are up to date.
 - Run `cargo test` and verify that all tests pass
-- Writen a single PR that details the groups of tickets that were handled. This is the only PR the user reviews
+- Mark verified PRs ready, request review and report the proposed landing order. Leave shipping to the user.
 
