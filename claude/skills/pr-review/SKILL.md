@@ -7,16 +7,16 @@ description: Instructions on PR review
 You'll be given a PR on github
 
 ## Tooling
--use `gh` tools where applicable
+Use `gh` to review each PR against its actual base. Review stacked layers independently, bottom up. Leave fixes to the author. Never approve your own work, merge, change the queue or mutate queued PRs. Report findings locally for queued work.
 
 ## Use multiple agents to review
-Tell each agent that they are to write a review of the PR, posting their review as 
+Tell each agent to check live queue membership before posting. If queued or unknown, return findings locally. Otherwise post a comment, not an approval:
 """
 # <AGENT NAME> REVIEW
 <review content>
 """
 - all agents are allowed to write comments on specific lines using gh tooling
-- tell the agents to post their review and then exit
+- tell the agents to exit after reporting
 - send the following specifications to the agents when they are started
 - never comment on the level or quality of work
 - terse, direct, response

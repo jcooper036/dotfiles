@@ -40,8 +40,9 @@ You are not to work on issues that are not marked as "autonomous". You must also
 [] - You are intendend to start on the trunk / main branch of the repo that you are supposed to be monitoring, and this top-level directory must stay on trunk/main for your entire run — never `git checkout` any other branch here (see Step 5's worktree isolation rule).
 ```bash
 pwd
+git branch --show-current
 git ls-remote --symref origin HEAD
-git checkout <trunk/main> && git pull
+git fetch origin
 git remote -v
 
 gh auth status
@@ -88,10 +89,10 @@ gh issue close <number> --repo <owner/repo>
 For each issue that passed the security check, evaluate whether it is feasible to solve autonomously. Read the issue carefully, explore the relevant code, and assess scope against these criteria:
 
 **The issue is TOO LARGE if any of these are true:**
-- It would require changes across more than 3-4 files in unrelated parts of the codebase
+- The issue contains unrelated changes that need separate tickets
 - The issue description references business logic, domain rules, or acceptance criteria that you cannot verify from the codebase alone
 - The implementation would require understanding external systems, APIs, or data sources not documented in the repo
-- A reasonable implementation would exceed what fits in a single focused PR (~300 lines of meaningful change)
+- You cannot identify independently verifiable review units
 - The issue is vague or underspecified — you would have to make significant assumptions about what "done" looks like
 
 **If the issue is too large**, do NOT attempt to solve it. Instead:
@@ -134,7 +135,7 @@ For each issue that passed both the security check and scope assessment, fix it 
 
 **CRITICAL — never run `git checkout <any-branch-other-than-trunk/main>` in the top-level repo directory (the shared main checkout).** That directory must remain on trunk at all times, for every agent, for the entire run — including when multiple monitoring runs are active concurrently. All feature-branch work happens exclusively inside a separate `git worktree add` checkout, in its own directory. "Switch to it" means `cd` into that worktree's directory, never `git checkout` the branch in the shared main checkout.
 
-1. From the top-level repo directory (still on trunk), run `git worktree add .worktrees/issue-{number}-{short-description} -b issue-{number}-{short-description}` to create an isolated worktree — this does not touch the main checkout's branch.
+1. Use `pr-workflow` when installed. Keep corrections on their PR. For a new review unit, run `git worktree add .worktrees/issue-{number}-{short-description} -b issue-{number}-{short-description} origin/<base>` from the top-level repo. Use trunk for independent work or the open prerequisite's head for a dependent layer.
 2. `cd` into that new worktree directory. Do ALL subsequent work — reading, editing, testing, committing — from inside it. Never `cd` back to the top-level repo directory and never run `git checkout` there.
 3. Investigate and fix the issue thoroughly
     - read the docs related to the code you intend to modify
@@ -146,11 +147,10 @@ pytest -v
 ruff format .
 ruff check . --fix
 ```
-5. Commit with message: `claude: {description} (fixes #{number})`
+5. Commit with message: `claude: {description} (#{number})`
 6. Push the branch to remote
-7. Create a PR — you MUST use the exact body format defined in the **REQUIRED PR Body Format** section below
-
-The branch is worth nothing until step 6. An unpushed worktree is indistinguishable from having done nothing at all, and that is exactly how the delegated version of this step failed: real work, committed locally, in a branch no remote ever saw.
+7. Open a draft per review unit on its first push using the body format below. Register dependent layers as a native stack when supported. Verify each diff against its immediate base.
+8. Mark verified layers ready with `gh pr ready`, request the user's review, monitor checks and fix failures. Re-request review after corrections. Report the PRs and proposed order. Never enable auto-merge, change the queue or mutate queued work.
 
 ### Your diff adds no comments and no docstrings
 
@@ -187,7 +187,7 @@ Then say the same in your final report. A PR left open with an honest comment is
 Every PR body MUST contain these three sections in this exact order:
 
 **Section 1 — Issue link and description:**
-The first line is `Fixes #{number}`. Followed by 1-3 sentences explaining what was done and why.
+Use `Fixes #{number}` only on the PR that completes the issue. For prerequisite layers substitute `Refs #{number}` in the body and title. Follow with 1-3 sentences explaining what changed and why.
 
 **Section 2 — Attribution (include this VERBATIM):**
 
@@ -204,6 +204,7 @@ The two lines below are addressed to the **human reviewer**, not to you. You quo
 
 ```bash
 gh pr create --repo <owner/repo> \
+  --draft --base <base> \
   --title "{Description} (fixes #{number})" \
   --label agent-created --label autonomous \
   --body "$(cat <<'EOF'
@@ -218,31 +219,29 @@ Fixes #{number}
 - Accept this PR if the fix is complete and correct, OR
 - Update issue #{number} to better refine the problem, then close this PR
 EOF
-)" \
-  --reviewer jcooper036
+)"
+gh pr ready <pr-number> --repo <owner/repo>
+gh pr edit <pr-number> --repo <owner/repo> --add-reviewer jcooper036
 ```
 
 ### PR Self-Check (REQUIRED before submitting)
 
 After constructing your `gh pr create` command but BEFORE running it, verify that the body contains ALL of the following strings exactly. If any are missing, you have made an error — fix it before submitting.
 
-- [ ] `Fixes #` followed by the issue number
+- [ ] `Fixes #` or `Refs #` followed by the issue number
 - [ ] `Vigilant Watch of the Issue Solver`
 - [ ] `**Reviewer instructions**:`
 - [ ] `Update issue #` followed by the issue number
 
-Then run `git diff trunk...HEAD` and read every added line. If any of them is a comment or a docstring, delete it and move what it said into the PR body before you submit.
+Then run `git diff origin/<base>...HEAD` and read every added line. If any of them is a comment or a docstring, delete it and move what it said into the PR body before you submit.
 
 ### Step 6: Return to Original State
 **CRITICAL**: The top-level repo directory should never have left trunk/main (see Step 5) — confirm that from inside it:
 ```bash
 git branch --show-current   # must print trunk/main; if it doesn't, something went wrong upstream — stop and report it
 git status --short          # must be empty
-git pull
 ```
-Then remove each worktree you cut: `git worktree remove .worktrees/issue-{number}-{short-description}`, run from the top-level directory. Only ones whose PR you actually pushed — a worktree you abandoned mid-fix is evidence, and removing it destroys the only record of what went wrong.
-
-This ensures you leave no trace of your work.
+Keep worktrees for open PRs and unfinished work. Never remove a worktree another agent is using.
 
 ## Report Format
 

@@ -9,9 +9,41 @@ const GIT_TIMEOUT_MS = 5_000;
 const GH_TIMEOUT_MS = 15_000;
 const PR_TTL_MS = 60_000;
 
-interface PrInfo {
+const PR_QUERY = `query($owner: String!, $repo: String!, $branch: String!) {
+	repository(owner: $owner, name: $repo) {
+		pullRequests(first: 2, states: [OPEN], headRefName: $branch) {
+			nodes {
+				number baseRefName isCrossRepository
+				closingIssuesReferences(first: 100) { nodes { number } }
+				stackEntry { position stack { size baseRefName } }
+				mergeQueueEntry { position }
+			}
+		}
+	}
+}`;
+
+interface OpenPr {
 	number: number;
-	issues: number[];
+	baseRefName: string;
+	isCrossRepository: boolean;
+	closingIssuesReferences: { nodes: { number: number }[] };
+	stackEntry: { position: number; stack: { size: number; baseRefName: string } } | null;
+	mergeQueueEntry: { position: number } | null;
+}
+
+export function prStatus(prs: OpenPr[]): string {
+	const local = prs.filter(pr => !pr.isCrossRepository);
+	if (local.length !== 1) return "";
+	const { number, baseRefName, closingIssuesReferences, stackEntry, mergeQueueEntry } = local[0];
+	const parts = [`#${number} → ${baseRefName}`];
+	if (stackEntry) {
+		const { position, stack } = stackEntry;
+		const target = stack.baseRefName === baseRefName ? "" : ` → ${stack.baseRefName}`;
+		parts.push(`(${position}/${stack.size}${target})`);
+	}
+	if (mergeQueueEntry) parts.push(`[Q${mergeQueueEntry.position}]`);
+	for (const issue of closingIssuesReferences.nodes) parts.push(`closes #${issue.number}`);
+	return parts.join(" ");
 }
 
 function tilde(path: string): string {
@@ -29,49 +61,51 @@ function worktreeIn(input: unknown, cwd: string): string | undefined {
 export default function (pi: ExtensionAPI) {
 	let root: string | undefined;
 	let shown: string | undefined;
-	let pr: { key: string; at: number; info?: PrInfo } | undefined;
-	let busy = false;
+	let revision = 0;
+	const cache = new Map<string, { expires: number; status: Promise<string> }>();
 
 	async function branchOf(dir: string): Promise<string | undefined> {
 		if (!existsSync(dir)) return undefined;
-		const r = await pi.exec("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: dir, timeout: GIT_TIMEOUT_MS });
+		const r = await pi.exec("git", ["branch", "--show-current"], { cwd: dir, timeout: GIT_TIMEOUT_MS });
 		return r.code === 0 ? r.stdout.trim() : undefined;
 	}
 
-	async function prOf(dir: string, branch: string): Promise<PrInfo | undefined> {
-		const key = `${dir}\0${branch}`;
-		if (pr?.key === key && Date.now() - pr.at < PR_TTL_MS) return pr.info;
-		const r = await pi.exec("gh", ["pr", "view", "--json", "number,closingIssuesReferences"], {
-			cwd: dir,
-			timeout: GH_TIMEOUT_MS,
-		});
-		let info: PrInfo | undefined;
-		if (r.code === 0) {
-			const parsed = JSON.parse(r.stdout) as { number: number; closingIssuesReferences?: { number: number }[] };
-			info = { number: parsed.number, issues: (parsed.closingIssuesReferences ?? []).map(i => i.number) };
+	async function fetchStatus(dir: string, branch: string): Promise<string> {
+		try {
+			const r = await pi.exec("gh", [
+				"api", "graphql", "-F", "owner={owner}", "-F", "repo={repo}", "-f", `branch=${branch}`,
+				"-f", `query=${PR_QUERY}`, "--jq", ".data.repository.pullRequests.nodes // []",
+			], { cwd: dir, timeout: GH_TIMEOUT_MS });
+			return r.code === 0 ? prStatus(JSON.parse(r.stdout)) : "";
+		} catch (error) {
+			if (error instanceof SyntaxError || (error as NodeJS.ErrnoException).code === "ENOENT") return "";
+			throw error;
 		}
-		pr = { key, at: Date.now(), info };
-		return info;
+	}
+
+	function prOf(dir: string, branch: string): Promise<string> {
+		const key = `${dir}\0${branch}`;
+		const now = Date.now();
+		const cached = cache.get(key);
+		if (cached && now < cached.expires) return cached.status;
+		for (const [k, entry] of cache) if (now >= entry.expires) cache.delete(k);
+		const status = fetchStatus(dir, branch);
+		cache.set(key, { expires: now + PR_TTL_MS, status });
+		return status;
 	}
 
 	async function refresh(ctx: ExtensionContext): Promise<void> {
-		if (busy) return;
-		busy = true;
-		try {
-			if (root && !existsSync(root)) root = undefined;
-			const dir = root ?? ctx.cwd;
-			const branch = await branchOf(dir);
-			if (!branch) return;
-			const info = await prOf(dir, branch);
-			const parts = [tilde(dir), `⑂ ${branch}`];
-			if (info) parts.push(`#${info.number}`, ...info.issues.map(n => `closes #${n}`));
-			const text = parts.join(" ");
-			if (text === shown) return;
-			shown = text;
-			ctx.ui.setStatus(STATUS_KEY, text);
-		} finally {
-			busy = false;
-		}
+		const request = ++revision;
+		if (root && !existsSync(root)) root = undefined;
+		const dir = root ?? ctx.cwd;
+		const branch = await branchOf(dir);
+		if (request !== revision) return;
+		const status = branch && await prOf(dir, branch);
+		if (request !== revision) return;
+		const text = branch ? `${tilde(dir)} ⑂ ${branch}${status ? ` ${status}` : ""}` : undefined;
+		if (text === shown) return;
+		shown = text;
+		ctx.ui.setStatus(STATUS_KEY, text);
 	}
 
 	pi.on("session_start", async (_event, ctx) => {

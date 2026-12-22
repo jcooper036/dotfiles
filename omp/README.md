@@ -39,6 +39,8 @@ omp's skills dir (`~/.omp/agent/skills`) is the hub every agent on this machine 
 ```
 The script links each skill folder into the hub under its frontmatter `name`, and refuses paths inside a worktree. Skills that exist only on this machine live in the hub as real folders. Skills inside a repo already load when an agent runs in that repo; link them only to use them everywhere. To drop a skill, delete its hub link and rerun the script.
 
+For shared PR preparation, opt in from the main checkout with `~/dotfiles/omp/link-skills.sh ~/dotfiles/claude/skills/pr-workflow`. Stack and queue commands require [git-obs](https://github.com/jcooper036/github_obs).
+
 ### Other agents read the hub through links
 Every run makes `~/.agents/skills` a link to the hub, which is where Codex and `npx skills` look, so `npx skills add` installs land in the hub as real folders. Every run also gives `~/.claude/skills` one link per hub skill and prunes links whose hub skill is gone. `~/.claude/skills` stays a real directory because Claude Code writes its own state there (`synced/` account skills, `.trash/`), so Claude's synced account skills stay Claude-only. omp reads the hub both directly and through `~/.agents/skills`, and merges the two because they resolve to the same files.
 
@@ -48,7 +50,7 @@ Codex ignores a linked `SKILL.md` file.
 ## Status line
 `defaults/config.yml` sets a custom status line: the default preset's segments minus `path`, `git`, and `pr`, with `status` placed right after `context_pct`. Those three segments read the cwd omp was launched from, not the worktree the agent works in. `statusLine.contextLine: annotated` keeps the context percent as its own segment rather than inside the gauge line, so it comes before the weekly quota.
 
-`config/extensions/work-context.ts` replaces them in the `status` slot: `~/repo/.worktrees/name ⑂ branch #PR closes #issue`. The worktree is taken from `.worktrees/<name>` paths in the main agent's tool inputs (bash `cwd`, file paths); before any, it is the launch cwd. Branch comes from `git`, PR and its closing issues from `gh pr view` (cached 60s; no PR → omitted). Seeded `config.yml` is not overwritten, so an existing machine must drop `path`, `git`, `pr` from `statusLine.leftSegments` by hand.
+`work-context.ts` follows the main agent's last `.worktrees/<name>` path, starting at the launch directory. `~/repo/.worktrees/ui ⑂ ui #42 → api (2/3 → trunk) [Q4] closes #7` means PR #42 targets `api`, is second in a three-PR native stack landing on `trunk`, and is fourth in GitHub's merge queue. A branch dependency alone gets no parentheses. One GitHub query per worktree and branch supplies PR details, cached for 60 seconds. Existing machines must drop `path`, `git` and `pr` from `statusLine.leftSegments` by hand.
 
 `config/extensions/weekly-quota.ts` fills that `status` slot with the active account's 7-day usage, for example `Weekly 23%`. It reads the same numbers as `omp usage`, refetches every 5 minutes (at most once a minute after a turn), and picks up model switches within 2 seconds. Only Claude (`anthropic`) and Codex (`openai-codex`) are queried; Gemini models show `Quota NA`, and everything else shows `Weekly Quota Unknown`. Other extensions' `setStatus` text also lands in the `status` segment, so `showHookStatus: false` keeps it from being shown a second time in the footer.
 
