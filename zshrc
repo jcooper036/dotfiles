@@ -200,4 +200,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 auto_venv_switch
 
+[[ $TERM_PROGRAM == rex ]] && export PI_NOTIFICATIONS=off
+
 # added since last time
