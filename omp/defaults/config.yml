@@ -27,3 +27,5 @@ statusLine:
 contextFiles:
   extra:
     - AGENTS.local.md
+tui:
+  screen: fullscreen
